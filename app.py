@@ -19,6 +19,16 @@ DB_FILE = 'books.db'
 INPUT_FILE = 'books.json'
 OUTPUT_FILE = 'output.json'
 
+MENU_OPTIONS = {
+    '1': '顯示全部書籍',
+    '2': '新增書籍',
+    '3': '查詢書籍',
+    '4': '變更借閱狀態',
+    '5': '顯示最後 3 筆書籍與統計',
+    '6': '匯出書籍資料',
+    '7': '離開系統',
+}
+
 
 def input_text(prompt: str) -> str:
     """依 prompt 提示輸入，回傳去除前後空白的非空文字。"""
@@ -116,15 +126,14 @@ def main() -> None:
 
         while True:
             print('\n--- 簡易書籍管理系統 ---')
-            print('1. 顯示全部書籍')
-            print('2. 新增書籍')
-            print('3. 查詢書籍')
-            print('4. 變更借閱狀態')
-            print('5. 顯示最後 3 筆書籍與統計')
-            print('6. 匯出書籍資料')
-            print('7. 離開系統')
+            for number, label in MENU_OPTIONS.items():
+                print(f'{number}. {label}')
             print('------------------------')
             choice = input('請選擇功能：').strip()
+            if choice not in MENU_OPTIONS:
+                print('選項錯誤，請重新選擇。')
+                continue
+            operation = MENU_OPTIONS[choice]
 
             try:
                 if choice == '1':
@@ -150,16 +159,14 @@ def main() -> None:
                 elif choice == '7':
                     print('系統已退出。')
                     break
-                else:
-                    print('選項錯誤，請重新選擇。')
             except sqlite3.IntegrityError as error:
                 conn.rollback()
-                print(f'資料不符合資料庫限制：{error}')
+                print(f'{operation}失敗，資料不符合資料庫限制：{error}')
             except sqlite3.Error as error:
                 conn.rollback()
-                print(f'資料庫操作失敗：{error}')
+                print(f'{operation}失敗，資料庫錯誤：{error}')
             except OSError as error:
-                print(f'無法匯出書籍資料：{error}')
+                print(f'{operation}失敗：{error}')
     finally:
         # SQLite 的 with 交易管理不會自動關閉連線。
         conn.close()
