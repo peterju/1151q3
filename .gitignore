@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+books.db
+books.db-journal
+books.db-wal
+books.db-shm
+output.json
